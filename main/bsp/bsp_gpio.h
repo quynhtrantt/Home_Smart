@@ -1,17 +1,12 @@
-#ifndef BSP_GPIO_H
-#define BSP_GPIO_H
-
+#pragma once
 #include <stdbool.h>
 
-#define LIGHT1_PIN  25
-#define LIGHT2_PIN  26
-#define FAN_PIN     27
-#define BUZZER_PIN  14
-
 void bsp_gpio_init(void);
-void bsp_set_light1(bool state);
-void bsp_set_light2(bool state);
-void bsp_set_fan(bool state);
-void bsp_set_buzzer(bool state);
-
-#endif
+void bsp_gpio_led1(bool on);
+void bsp_gpio_led2(bool on);
+void bsp_gpio_fan(bool on);
+void bsp_gpio_buzzer(bool on);
+bool bsp_gpio_button_led1(void);
+bool bsp_gpio_button_led2(void);
+bool bsp_gpio_button_fan(void);
+bool bsp_gpio_smoke(void);

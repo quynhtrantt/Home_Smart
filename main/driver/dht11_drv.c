@@ -1,47 +1,54 @@
 #include "dht11_drv.h"
-#include "gpio_drv.h"
+#include "driver/gpio.h"
 #include "esp_timer.h"
-#include "rom/ets_sys.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include <stddef.h>
 
-static int wait_for_level(uint8_t pin, int level, int timeout_us) {
-    int time_count = 0;
-    while (gpio_drv_get_level(pin) == level) {
-        if (time_count++ > timeout_us) return -1;
-        ets_delay_us(1);
+static portMUX_TYPE dht_mux = portMUX_INITIALIZER_UNLOCKED;
+
+/* Wait until a level ends and measure its duration in real microseconds. */
+static int pulse_length(uint8_t pin, int level, int timeout_us)
+{
+    int64_t start = esp_timer_get_time();
+    while (gpio_get_level((gpio_num_t)pin) == level) {
+        if (esp_timer_get_time() - start >= timeout_us) return -1;
     }
-    return time_count;
+    return (int)(esp_timer_get_time() - start);
 }
 
-bool dht11_drv_read(uint8_t pin, float *temp, float *hum) {
-    uint8_t data[5] = {0, 0, 0, 0, 0};
-    
-    // Gửi xung Start
-    gpio_drv_init_mask((1ULL << pin), GPIO_MODE_OUTPUT);
-    gpio_drv_set_level(pin, 0);
-    vTaskDelay(pdMS_TO_TICKS(20));
-    gpio_drv_set_level(pin, 1);
-    ets_delay_us(30);
-    gpio_drv_init_mask((1ULL << pin), GPIO_MODE_INPUT);
+bool dht11_drv_read(uint8_t pin, float *temp, float *hum)
+{
+    if (temp == NULL || hum == NULL) return false;
+    uint8_t data[5] = {0};
+    /* The pin is open drain: writing 1 releases it to the pull-up. */
+    if (gpio_set_level((gpio_num_t)pin, 0) != ESP_OK) return false;
+    vTaskDelay(pdMS_TO_TICKS(20) + 1);
 
-    // Đọc phản hồi
-    if (wait_for_level(pin, 1, 100) == -1) return false;
-    if (wait_for_level(pin, 0, 100) == -1) return false;
-
-    for (int i = 0; i < 40; i++) {
-        if (wait_for_level(pin, 1, 100) == -1) return false;
-        int high_time = wait_for_level(pin, 0, 100);
-        if (high_time == -1) return false;
-        
-        data[i / 8] <<= 1;
-        if (high_time > 40) data[i / 8] |= 1;
+    bool ok = false;
+    /* Protect only the short response/data phase, never the 20 ms start. */
+    portENTER_CRITICAL(&dht_mux);
+    gpio_set_level((gpio_num_t)pin, 1);
+    if (pulse_length(pin, 1, 120) < 0) goto done;
+    if (pulse_length(pin, 0, 120) < 0) goto done;
+    if (pulse_length(pin, 1, 120) < 0) goto done;
+    for (int i = 0; i < 40; ++i) {
+        if (pulse_length(pin, 0, 100) < 0) goto done;
+        int high_us = pulse_length(pin, 1, 100);
+        if (high_us < 0) goto done;
+        data[i / 8] = (uint8_t)((data[i / 8] << 1) | (high_us > 40));
     }
-
-    if (data[4] == ((data[0] + data[1] + data[2] + data[3]) & 0xFF)) {
-        *hum = (float)data[0];
-        *temp = (float)data[2];
-        return true;
+    ok = true;
+done:
+    portEXIT_CRITICAL(&dht_mux);
+    if (!ok || data[4] != (uint8_t)(data[0] + data[1] + data[2] + data[3])) {
+        return false;
     }
-    return false;
+    float humidity = data[0] + data[1] * 0.1f;
+    float temperature = data[2] + (data[3] & 0x7f) * 0.1f;
+    if (data[3] & 0x80) temperature = -temperature;
+    if (humidity > 100.0f || temperature < -20.0f || temperature > 60.0f) return false;
+    *hum = humidity;
+    *temp = temperature;
+    return true;
 }
