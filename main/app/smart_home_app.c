@@ -32,7 +32,6 @@ typedef struct {
 static home_state_t state;
 static portMUX_TYPE state_mux = portMUX_INITIALIZER_UNLOCKED;
 
-/* Return true once per stable transition, including release. */
 static bool debounce_update(debounce_t *input, bool raw, int64_t now, int delay_ms)
 {
     if (raw != input->raw) {
@@ -63,7 +62,7 @@ static bool sensor_fresh(const home_state_t *s, int64_t now)
 static void task_sensor(void *arg)
 {
     (void)arg;
-    /* DHT11 needs time after power-up before the first start signal. */
+
     vTaskDelay(pdMS_TO_TICKS(1500));
     while (1) {
         float temperature = 0, humidity = 0;
@@ -87,11 +86,11 @@ static void send_status(void)
     char message[128];
     if (sensor_fresh(&s, esp_timer_get_time())) {
         snprintf(message, sizeof(message),
-                 "T:%.1fC H:%.1f%% L1:%d L2:%d FAN:%d SMOKE:%d HOT:%d",
+                 "T:%.1fC H:%.1f%% L1:%d L2:%d FAN:%d GAS_SMOKE:%d HOT:%d",
                  s.temperature, s.humidity, s.led1, s.led2, s.fan, s.smoke, s.hot);
     } else {
         snprintf(message, sizeof(message),
-                 "SENSOR_ERROR L1:%d L2:%d FAN:%d SMOKE:%d HOT:%d",
+                 "SENSOR_ERROR L1:%d L2:%d FAN:%d GAS_SMOKE:%d HOT:%d",
                  s.led1, s.led2, s.fan, s.smoke, s.hot);
     }
     bsp_uart_send(message);
@@ -132,7 +131,6 @@ static void task_control(void *arg)
             && buttons[2].stable) fan = !fan;
         debounce_update(&smoke, bsp_gpio_smoke(), now, SMOKE_DEBOUNCE_MS);
 
-        /* UART is a byte stream. Keep fragments; handle every complete line. */
         char rx[64];
         int count = bsp_uart_read(rx, sizeof(rx));
         bool reply = false;
@@ -153,8 +151,7 @@ static void task_control(void *arg)
         }
 
         home_state_t s = snapshot();
-        /* Retain an existing heat alarm on read failure; clear only on a
-           successful reading below the reset threshold. */
+
         if (sensor_fresh(&s, now)) {
             if (s.temperature >= TEMP_ALARM_C) hot = true;
             else if (s.temperature <= TEMP_ALARM_CLEAR_C) hot = false;
@@ -193,7 +190,7 @@ static void task_lcd(void *arg)
         home_state_t s = snapshot();
         char line1[LCD_COLUMNS + 1];
         char line2[LCD_COLUMNS + 1];
-        const char *alarm = s.smoke ? "SMOKE!" : (s.hot ? "HOT!" : "OK");
+        const char *alarm = s.smoke ? "GAS/SMK" : (s.hot ? "HOT!" : "OK");
         if (sensor_fresh(&s, esp_timer_get_time())) {
             snprintf(line1, sizeof(line1), "T:%.1fC %s", s.temperature, alarm);
         } else {
@@ -218,7 +215,7 @@ static void task_lcd(void *arg)
 
 void smart_home_app_init(void)
 {
-    /* Do not put task creation inside configASSERT: it can be compiled out. */
+
     BaseType_t result = xTaskCreate(task_sensor, "sensor", 3072, NULL, 4, NULL);
     ESP_ERROR_CHECK(result == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     result = xTaskCreate(task_control, "control", 4096, NULL, 5, NULL);

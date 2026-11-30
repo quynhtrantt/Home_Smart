@@ -1,7 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
 
-# This directory can be built directly, or used as the main component of a
-# parent ESP-IDF project.
 if(COMMAND idf_component_register)
     idf_component_register(
         SRCS
@@ -17,6 +15,7 @@ if(COMMAND idf_component_register)
             "driver/lcd_i2c_drv.c"
         INCLUDE_DIRS "." "app" "bsp" "driver"
         REQUIRES driver esp_timer
+        REQUIRED_IDF_TARGETS esp32
     )
 else()
     set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}")

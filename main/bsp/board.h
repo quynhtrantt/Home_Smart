@@ -2,29 +2,29 @@
 #include "driver/gpio.h"
 #include "driver/i2c.h"
 
-/* ESP32-S3 DevKitC-1 / WROOM. Match these GPIOs to your actual board.
- * Keep GPIO19/20 free for USB; avoid flash/PSRAM and boot-strapping pins. */
-#define PIN_LED1             GPIO_NUM_16
-#define PIN_LED2             GPIO_NUM_17
-#define PIN_FAN              GPIO_NUM_18
-#define PIN_BUZZER           GPIO_NUM_21
+#define PIN_LED1             GPIO_NUM_32
+#define PIN_LED2             GPIO_NUM_33
+#define PIN_FAN              GPIO_NUM_17
+#define PIN_BUZZER           GPIO_NUM_2
 #define PIN_DHT11            GPIO_NUM_4
-#define PIN_BUTTON_LED1      GPIO_NUM_5
-#define PIN_BUTTON_LED2      GPIO_NUM_6
-#define PIN_BUTTON_FAN       GPIO_NUM_7
-#define PIN_SMOKE            GPIO_NUM_8
 
-/* Buttons connect GPIO to GND. Smoke input must be 3.3 V compatible. */
+/* WT32-ETH01 V1.4: mỗi nút cần điện trở 10k kéo lên 3V3, nhấn nối GND.
+ * GPIO35/36/39 chỉ hỗ trợ đầu vào, không có điện trở kéo bên trong. */
+#define PIN_BUTTON_LED1      GPIO_NUM_35
+#define PIN_BUTTON_LED2      GPIO_NUM_36
+#define PIN_BUTTON_FAN       GPIO_NUM_39
+#define PIN_SMOKE            GPIO_NUM_5
+
 #define BUTTON_ACTIVE_LEVEL  0
 #define SMOKE_ACTIVE_LEVEL   0
 #define LED_ACTIVE_LEVEL     1
 #define FAN_ACTIVE_LEVEL     1
-#define BUZZER_ACTIVE_LEVEL  1 /* Active buzzer, with a driver as needed. */
+#define BUZZER_ACTIVE_LEVEL  1
 
 #define I2C_PORT             I2C_NUM_0
-#define PIN_I2C_SDA          GPIO_NUM_1
-#define PIN_I2C_SCL          GPIO_NUM_2
-#define LCD_I2C_ADDRESS      0x27 /* Some backpacks use 0x3F. */
+#define PIN_I2C_SDA          GPIO_NUM_14
+#define PIN_I2C_SCL          GPIO_NUM_15
+#define LCD_I2C_ADDRESS      0x27
 #define LCD_COLUMNS         16
 #define UART_BAUDRATE        115200
 

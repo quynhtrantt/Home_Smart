@@ -19,7 +19,7 @@ void bsp_uart_init(uint32_t baudrate)
     ESP_ERROR_CHECK(uart_set_pin(APP_UART, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE,
                                 UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
     if (!uart_is_driver_installed(APP_UART)) {
-        /* TX ring buffer keeps a status reply from blocking the control loop. */
+
         ESP_ERROR_CHECK(uart_driver_install(APP_UART, 2048, 2048, 0, NULL, 0));
     }
 }

@@ -7,7 +7,6 @@
 
 static portMUX_TYPE dht_mux = portMUX_INITIALIZER_UNLOCKED;
 
-/* Wait until a level ends and measure its duration in real microseconds. */
 static int pulse_length(uint8_t pin, int level, int timeout_us)
 {
     int64_t start = esp_timer_get_time();
@@ -21,12 +20,12 @@ bool dht11_drv_read(uint8_t pin, float *temp, float *hum)
 {
     if (temp == NULL || hum == NULL) return false;
     uint8_t data[5] = {0};
-    /* The pin is open drain: writing 1 releases it to the pull-up. */
+
     if (gpio_set_level((gpio_num_t)pin, 0) != ESP_OK) return false;
     vTaskDelay(pdMS_TO_TICKS(20) + 1);
 
     bool ok = false;
-    /* Protect only the short response/data phase, never the 20 ms start. */
+
     portENTER_CRITICAL(&dht_mux);
     gpio_set_level((gpio_num_t)pin, 1);
     if (pulse_length(pin, 1, 120) < 0) goto done;

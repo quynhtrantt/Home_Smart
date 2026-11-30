@@ -12,7 +12,7 @@ void board_init(void)
     bsp_dht_init();
     esp_err_t err = bsp_lcd_init();
     if (err != ESP_OK) {
-        /* Keep buttons and alarms running if the LCD is disconnected. */
+
         ESP_LOGW("board", "LCD unavailable: %s", esp_err_to_name(err));
     }
 }

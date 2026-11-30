@@ -4,7 +4,7 @@
 
 void bsp_gpio_init(void)
 {
-    /* Preload inactive levels before enabling the output drivers. */
+
     bsp_gpio_led1(false);
     bsp_gpio_led2(false);
     bsp_gpio_fan(false);
@@ -17,8 +17,8 @@ void bsp_gpio_init(void)
         .pin_bit_mask = (1ULL << PIN_BUTTON_LED1) | (1ULL << PIN_BUTTON_LED2) |
                         (1ULL << PIN_BUTTON_FAN),
         .mode = GPIO_MODE_INPUT,
-        .pull_up_en = BUTTON_ACTIVE_LEVEL == 0 ? GPIO_PULLUP_ENABLE : GPIO_PULLUP_DISABLE,
-        .pull_down_en = BUTTON_ACTIVE_LEVEL == 1 ? GPIO_PULLDOWN_ENABLE : GPIO_PULLDOWN_DISABLE,
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
         .intr_type = GPIO_INTR_DISABLE,
     };
     ESP_ERROR_CHECK(gpio_config(&inputs));
