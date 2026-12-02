@@ -54,15 +54,23 @@ static bool app_uart_process_commands(void)
 static void app_uart_send_state(void)
 {
     app_state_t sample = app_get_state();
-    char message[128];
-    if (app_is_data_fresh(&sample, esp_timer_get_time())) {
+    char message[160];
+    char gas_text[12];
+    int64_t now = esp_timer_get_time();
+    if (app_is_gas_data_fresh(&sample, now)) {
+        snprintf(gas_text, sizeof(gas_text), "%d", sample.gas_adc);
+    } else {
+        strcpy(gas_text, "ERR");
+    }
+    if (app_is_data_fresh(&sample, now)) {
         snprintf(message, sizeof(message),
-                 "T:%.1fC H:%.1f%% L1:%d L2:%d FAN:%d GAS_SMOKE:%d HOT:%d",
-                 sample.temperature, sample.humidity,
+                 "T:%.1fC H:%.1f%% GAS:%s TH:%d L1:%d L2:%d FAN:%d ALM:%d HOT:%d",
+                 sample.temperature, sample.humidity, gas_text, GAS_ALARM_THRESHOLD,
                  sample.led1, sample.led2, sample.fan, sample.gas, sample.hot);
     } else {
         snprintf(message, sizeof(message),
-                 "SENSOR_ERROR L1:%d L2:%d FAN:%d GAS_SMOKE:%d HOT:%d",
+                 "SENSOR_ERROR GAS:%s TH:%d L1:%d L2:%d FAN:%d ALM:%d HOT:%d",
+                 gas_text, GAS_ALARM_THRESHOLD,
                  sample.led1, sample.led2, sample.fan, sample.gas, sample.hot);
     }
     bsp_uart_send_line(message);
@@ -80,7 +88,8 @@ static void task_uart(void *arg)
                        current.led2 != previous.led2 ||
                        current.fan != previous.fan ||
                        current.gas != previous.gas ||
-                       current.hot != previous.hot;
+                       current.hot != previous.hot ||
+                       current.gas_valid != previous.gas_valid;
         if (reply || changed) {
             app_uart_send_state();
         }

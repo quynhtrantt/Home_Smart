@@ -12,6 +12,12 @@
 #define LCD_RETRY_MS           5000
 
 #define BUTTON_DEBOUNCE_MS  30
-#define SMOKE_DEBOUNCE_MS   30
-#define TEMP_ALARM_C        35.0f
-#define TEMP_ALARM_CLEAR_C  33.0f
+#define TEMP_ALARM_C        40.0f
+#define TEMP_ALARM_CLEAR_C  40.0f
+
+
+/* Nguong ADC tam; can chinh theo MQ-2 va mach chia ap thuc te. */
+#define GAS_ADC_MAX             4095
+#define GAS_ALARM_THRESHOLD     2000
+#define GAS_HYSTERESIS_PERCENT  10
+#define GAS_STALE_MS            1000

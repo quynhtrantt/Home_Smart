@@ -91,3 +91,23 @@ void app_toggle_light2(void) { toggle_flag(&state.led2); }
 void app_toggle_fan(void) { toggle_flag(&state.fan); }
 void app_set_gas_alarm(bool active) { set_flag(&state.gas, active); }
 void app_set_heat_alarm(bool active) { set_flag(&state.hot, active); }
+
+
+bool app_is_gas_data_fresh(const app_state_t *sample, int64_t now_us)
+{
+    return sample->gas_valid &&
+           now_us - sample->gas_measured_us <= (int64_t)GAS_STALE_MS * 1000;
+}
+
+void app_update_gas_data(bool valid, int raw_value, bool alarm, int64_t measured_us)
+{
+    valid = valid && raw_value >= 0 && raw_value <= GAS_ADC_MAX;
+    portENTER_CRITICAL(&state_mux);
+    state.gas_valid = valid;
+    if (valid) {
+        state.gas_adc = raw_value;
+        state.gas_measured_us = measured_us;
+        state.gas = alarm;
+    }
+    portEXIT_CRITICAL(&state_mux);
+}

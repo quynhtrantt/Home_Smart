@@ -27,14 +27,23 @@ static void task_lcd(void *arg)
         app_state_t sample = app_get_state();
         char line1[LCD_COLUMNS + 1];
         char line2[LCD_COLUMNS + 1];
-        const char *alarm = sample.gas ? "GAS/SMK" : (sample.hot ? "HOT!" : "OK");
-        if (app_is_data_fresh(&sample, esp_timer_get_time())) {
-            snprintf(line1, sizeof(line1), "T:%.1fC %s", sample.temperature, alarm);
+        char gas_text[12];
+        int64_t now = esp_timer_get_time();
+        if (app_is_gas_data_fresh(&sample, now)) {
+            snprintf(gas_text, sizeof(gas_text), "%d", sample.gas_adc);
         } else {
-            snprintf(line1, sizeof(line1), "T:ERR %s", alarm);
+            strcpy(gas_text, "ERR");
         }
-        snprintf(line2, sizeof(line2), "L1:%d L2:%d F:%d",
-                 sample.led1, sample.led2, sample.fan);
+
+        /* Dong 1 luon hien nhiet do va gia tri ADC gas. */
+        if (app_is_data_fresh(&sample, now)) {
+            snprintf(line1, sizeof(line1), "T:%.1fC G:%.4s", sample.temperature, gas_text);
+        } else {
+            snprintf(line1, sizeof(line1), "T:ERR G:%.4s", gas_text);
+        }
+        const char *alarm = sample.gas ? "GAS" : (sample.hot ? "HOT" : "OK");
+        snprintf(line2, sizeof(line2), "L1:%d L2:%d F%d %s",
+                 sample.led1, sample.led2, sample.fan, alarm);
         if (redraw || strcmp(previous1, line1) != 0 || strcmp(previous2, line2) != 0) {
             err = bsp_lcd_display_lines(line1, line2);
             if (err == ESP_OK) {

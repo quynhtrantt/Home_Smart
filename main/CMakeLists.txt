@@ -16,6 +16,7 @@ if(COMMAND idf_component_register)
             "bsp/bsp_lcd.c"
             "bsp/bsp_uart.c"
             "driver/device/gpio_drv.c"
+            "driver/component/mq2_drv.c"
             "driver/component/dht11_drv.c"
             "driver/component/lcd_i2c_drv.c"
             "driver/component/uart_drv.c"
@@ -24,7 +25,7 @@ if(COMMAND idf_component_register)
             "bsp"
             "driver/device"
             "driver/component"
-        REQUIRES driver esp_timer
+        REQUIRES driver esp_timer esp_adc
         REQUIRED_IDF_TARGETS esp32
     )
 else()

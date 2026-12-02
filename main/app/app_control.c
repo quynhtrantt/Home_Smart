@@ -14,10 +14,10 @@ static void task_control(void *arg)
     while (1) {
         app_state_t sample = app_get_state();
 
-        /* Chi xoa canh bao nong khi doc duoc nhiet do thap hon nguong tat. */
+        /* Chi bao nong khi T > 40C; doc loi thi giu canh bao truoc do. */
         bool hot = sample.hot;
         if (app_is_data_fresh(&sample, esp_timer_get_time())) {
-            if (sample.temperature >= TEMP_ALARM_C) hot = true;
+            if (sample.temperature > TEMP_ALARM_C) hot = true;
             else if (sample.temperature <= TEMP_ALARM_CLEAR_C) hot = false;
         }
         app_set_heat_alarm(hot);

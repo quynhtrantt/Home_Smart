@@ -1,24 +1,30 @@
 #include "app_gas.h"
 #include "app_main.h"
 #include "app_config.h"
-#include "app_debounce.h"
 #include "bsp_gas.h"
 #include "esp_err.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include <string.h>
 
-static app_debounce_t gas_input;
-
-/* Task gas: doc chan DO, loc tin hieu va cap nhat canh bao. */
+/* Task gas: doc AO, so sanh nguong ADC va giu canh bao khi doc loi. */
 static void task_gas(void *arg)
 {
     (void)arg;
+    bool alarm = app_get_state().gas;
+    const int clear_threshold = GAS_ALARM_THRESHOLD -
+        GAS_ALARM_THRESHOLD * GAS_HYSTERESIS_PERCENT / 100;
+
     while (1) {
-        bool detected = bsp_gas_is_alarm_active();
-        app_debounce_update(&gas_input, detected, esp_timer_get_time(), SMOKE_DEBOUNCE_MS);
-        app_set_gas_alarm(gas_input.stable);
+        int raw_value = 0;
+        bool valid = bsp_gas_read_adc(&raw_value);
+        valid = valid && raw_value >= 0 && raw_value <= GAS_ADC_MAX;
+
+        if (valid) {
+            if (raw_value > GAS_ALARM_THRESHOLD) alarm = true;
+            else if (raw_value < clear_threshold) alarm = false;
+        }
+        app_update_gas_data(valid, raw_value, alarm, esp_timer_get_time());
         vTaskDelay(pdMS_TO_TICKS(GAS_TASK_PERIOD_MS));
     }
 }
@@ -26,7 +32,6 @@ static void task_gas(void *arg)
 void app_gas_init(void)
 {
     bsp_gas_init();
-    memset(&gas_input, 0, sizeof(gas_input));
 }
 
 void app_gas_start_task(void)
