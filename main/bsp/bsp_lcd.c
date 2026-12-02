@@ -13,10 +13,10 @@ esp_err_t bsp_lcd_init(void)
     return err;
 }
 
-esp_err_t bsp_lcd_show_lines(const char *line1, const char *line2)
+esp_err_t bsp_lcd_display_lines(const char *line1, const char *line2)
 {
     if (!ready) return ESP_ERR_INVALID_STATE;
-    esp_err_t err = lcd_i2c_drv_show_lines(I2C_PORT, LCD_I2C_ADDRESS, line1, line2);
+    esp_err_t err = lcd_i2c_drv_write_lines(I2C_PORT, LCD_I2C_ADDRESS, line1, line2);
     if (err != ESP_OK) ready = false;
     return err;
 }

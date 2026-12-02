@@ -1,0 +1,17 @@
+#pragma once
+
+#define DHT_STARTUP_DELAY_MS 1500
+#define SENSOR_PERIOD_MS    2000
+#define SENSOR_STALE_MS     6000
+
+#define GAS_TASK_PERIOD_MS     20
+#define BUTTON_TASK_PERIOD_MS  20
+#define CONTROL_TASK_PERIOD_MS 20
+#define UART_TASK_PERIOD_MS    20
+#define LCD_REFRESH_MS         250
+#define LCD_RETRY_MS           5000
+
+#define BUTTON_DEBOUNCE_MS  30
+#define SMOKE_DEBOUNCE_MS   30
+#define TEMP_ALARM_C        35.0f
+#define TEMP_ALARM_CLEAR_C  33.0f

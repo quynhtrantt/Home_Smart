@@ -91,7 +91,7 @@ static esp_err_t write_line(i2c_port_t port, uint8_t address, uint8_t position,
     return ESP_OK;
 }
 
-esp_err_t lcd_i2c_drv_show_lines(i2c_port_t port, uint8_t address,
+esp_err_t lcd_i2c_drv_write_lines(i2c_port_t port, uint8_t address,
                                const char *line1, const char *line2)
 {
     if (line1 == NULL || line2 == NULL) return ESP_ERR_INVALID_ARG;

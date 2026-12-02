@@ -1,11 +1,6 @@
-#ifndef BSP_UART_H
-#define BSP_UART_H
-
-#include <stdint.h>
+#pragma once
 #include <stddef.h>
 
-void bsp_uart_init(uint32_t baudrate);
-void bsp_uart_send(const char* msg);
-int bsp_uart_read(char* rx_buffer, size_t buf_size);
-
-#endif
+void bsp_uart_init(void);
+void bsp_uart_send_line(const char *message);
+int bsp_uart_read_bytes(char *buffer, size_t size);
