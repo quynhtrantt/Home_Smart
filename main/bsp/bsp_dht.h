@@ -1,11 +1,5 @@
-#ifndef BSP_DHT_H
-#define BSP_DHT_H
-
+#pragma once
 #include <stdbool.h>
 
-#define PIN_DHT 33
-
 void bsp_dht_init(void);
-bool bsp_dht_read(float *temp, float *hum);
-
-#endif
+bool bsp_dht_read_data(float *temp, float *hum);
