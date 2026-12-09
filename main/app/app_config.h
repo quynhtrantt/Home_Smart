@@ -18,6 +18,6 @@
 
 /* Nguong ADC tam; can chinh theo MQ-2 va mach chia ap thuc te. */
 #define GAS_ADC_MAX             4095
-#define GAS_ALARM_THRESHOLD     2000
+#define GAS_ALARM_THRESHOLD     3500
 #define GAS_HYSTERESIS_PERCENT  10
 #define GAS_STALE_MS            1000

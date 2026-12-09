@@ -1,7 +1,6 @@
 #include "app_button.h"
 #include "app_main.h"
 #include "app_config.h"
-#include "app_debounce.h"
 #include "bsp_gpio.h"
 #include "esp_err.h"
 #include "esp_timer.h"
@@ -9,20 +8,41 @@
 #include "freertos/task.h"
 #include <string.h>
 
-static app_debounce_t buttons[3];
+/* Trang thai loc doi chi duoc su dung trong task nut nhan. */
+typedef struct {
+    bool raw;
+    bool stable;
+    int64_t changed_us;
+} button_state_t;
+
+static button_state_t buttons[3];
+
+static bool app_button_update_state(button_state_t *input, bool raw, int64_t now_us)
+{
+    if (raw != input->raw) {
+        input->raw = raw;
+        input->changed_us = now_us;
+    }
+    if (raw != input->stable &&
+        now_us - input->changed_us >= (int64_t)BUTTON_DEBOUNCE_MS * 1000) {
+        input->stable = raw;
+        return true;
+    }
+    return false;
+}
 
 static void app_button_process_inputs(int64_t now_us)
 {
-    if (app_debounce_update(&buttons[0], bsp_gpio_is_light1_button_pressed(),
-                            now_us, BUTTON_DEBOUNCE_MS) && buttons[0].stable) {
+    if (app_button_update_state(&buttons[0], bsp_gpio_is_light1_button_pressed(),
+                                now_us) && buttons[0].stable) {
         app_toggle_light1();
     }
-    if (app_debounce_update(&buttons[1], bsp_gpio_is_light2_button_pressed(),
-                            now_us, BUTTON_DEBOUNCE_MS) && buttons[1].stable) {
+    if (app_button_update_state(&buttons[1], bsp_gpio_is_light2_button_pressed(),
+                                now_us) && buttons[1].stable) {
         app_toggle_light2();
     }
-    if (app_debounce_update(&buttons[2], bsp_gpio_is_fan_button_pressed(),
-                            now_us, BUTTON_DEBOUNCE_MS) && buttons[2].stable) {
+    if (app_button_update_state(&buttons[2], bsp_gpio_is_fan_button_pressed(),
+                                now_us) && buttons[2].stable) {
         app_toggle_fan();
     }
 }

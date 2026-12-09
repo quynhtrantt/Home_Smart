@@ -19,7 +19,7 @@
 
 /* Coi: P3 chan 1 dieu khien qua Q4, chan 3 la nguon 5V. */
 #define PIN_BUZZER           GPIO_NUM_17
-#define BUZZER_ACTIVE_LEVEL  1
+#define BUZZER_ACTIVE_LEVEL  1  /* Active-high: 1 bat coi, 0 tat coi. */
 
 /* J3: IO14 chi doc trang thai nguon quat, khong dieu khien quat. */
 #define PIN_FAN_READ         GPIO_NUM_14

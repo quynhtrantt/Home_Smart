@@ -1,0 +1,29 @@
+site_name: Smart Home — Phân tích mã nguồn ESP32
+site_description: Kiến trúc, tính năng và luồng xử lý của mã nguồn trong main
+docs_dir: docs
+site_dir: site
+theme:
+  name: material
+  language: vi
+  features:
+    - navigation.sections
+    - content.code.copy
+  palette:
+    primary: teal
+    accent: amber
+nav:
+  - Kiến trúc tổng quan: index.md
+  - Tính năng hiện tại: features.md
+  - Kiến trúc chương trình: program-architecture.md
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+plugins:
+  - search
